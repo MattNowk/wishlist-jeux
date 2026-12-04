@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist de Matthieu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive, joyful, a gift waiting to be opened
+   IDEA: the page is a wrapped present: ribbon, gift tags, a shelf of game boxes
+   PICTURE: a CSS gift box to open, then a fanned stack of covers in the hero
+   COLOUR and TYPE: gift red dominant, ivory paper support, gold ribbon accent; Baloo 2 + Nunito
+   LAYOUT: red hero band, sticky filter bar, responsive cover grid, tag-shaped badges */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f0,#170e10);--card:light-dark(#ffffff,#24171a);--ink:light-dark(#2a1517,#fbeee6);--mute:light-dark(#7a5c5c,#c9aba4);
+--red:#d4243a;--red2:#a8162a;--gold:#f5b83d;--line:light-dark(#efdcd0,#3a2629);--neuf:#1d7a55;--occ:#b5651d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+body.locked{overflow:hidden}
+h1,h2,.price,.brand{font-family:"Baloo 2",Nunito,sans-serif}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- GIFT INTRO ---------- */
+#gift{position:fixed;inset:0;z-index:50;display:grid;place-items:center;cursor:pointer;
+background:radial-gradient(circle at 50% 55%,#3a1218 0,#1a0709 60%,#0e0405 100%);color:#fff;transition:opacity .7s ease .1s,visibility 0s .8s}
+#gift.gone{opacity:0;visibility:hidden;pointer-events:none}
+.stage{display:grid;justify-items:center;gap:28px;text-align:center;padding:24px}
+.stage h2{margin:0;font-size:clamp(36px,8vw,60px);line-height:1.02;text-wrap:balance}
+.stage p{margin:0;color:#f3cfc8;font-size:17px}
+.gbox{position:relative;width:min(220px,52vw);aspect-ratio:1/0.92;margin-top:40px;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+#gift:hover .gbox{animation:wiggle .7s ease-in-out infinite}
+.body,.lid{position:absolute;left:0;right:0;border-radius:10px;
+background:linear-gradient(90deg,transparent 42%,var(--gold) 42% 58%,transparent 58%),linear-gradient(160deg,#ef3b50,#c0162c 60%,#8f0f20)}
+.body{bottom:0;height:76%;box-shadow:inset 0 -14px 0 rgba(0,0,0,.18),0 26px 40px -16px rgba(0,0,0,.7)}
+.lid{top:0;left:-6%;right:-6%;height:28%;z-index:2;transition:transform .9s cubic-bezier(.2,.8,.2,1.1),opacity .6s ease .35s;
+box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.bow{position:absolute;left:50%;top:-34%;width:58%;height:60%;transform:translateX(-50%)}
+.bow i{position:absolute;bottom:0;width:50%;height:100%;border:12px solid var(--gold);border-radius:50% 50% 20% 50%;background:rgba(0,0,0,.08)}
+.bow i:first-child{left:0;transform:rotate(-24deg);transform-origin:100% 100%}
+.bow i:last-child{right:0;transform:rotate(24deg) scaleX(-1);transform-origin:0 100%}
+.bow b{position:absolute;left:50%;bottom:-6px;width:26px;height:22px;margin-left:-13px;border-radius:8px;background:#ffd36e}
+.glow{position:absolute;left:50%;top:30%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);opacity:0;
+background:radial-gradient(circle,#fff7d1 0,rgba(255,215,120,.6) 30%,transparent 70%);transition:all .9s ease}
+.rays{position:absolute;left:50%;top:24%;width:620px;height:620px;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none;
+background:repeating-conic-gradient(rgba(255,220,140,.32) 0 8deg,transparent 8deg 24deg);border-radius:50%;
+-webkit-mask:radial-gradient(circle,#000 0,transparent 65%);mask:radial-gradient(circle,#000 0,transparent 65%);transition:all 1s ease}
+.hint{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:999px;background:var(--gold);color:#3b1a0b;font-weight:800;border:0;cursor:pointer;font-size:17px;min-height:48px}
+#gift.shake .gbox{animation:shake .45s ease-in-out}
+#gift.open .gbox{animation:none}
+#gift.open .lid{transform:translateY(-260%) rotate(-28deg);opacity:0}
+#gift.open .glow{width:520px;height:520px;opacity:1}
+#gift.open .rays{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(40deg)}
+#gift.open .hint,#gift.open .stage>p,#gift.open h2{opacity:0;transition:opacity .3s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) scale(1.04)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg) scale(1.06)}80%{transform:rotate(4deg)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+
+/* ---------- PAGE ---------- */
+main{opacity:0;transform:scale(.97);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+body.revealed main{opacity:1;transform:none}
+.hero{position:relative;overflow:hidden;background:
+linear-gradient(90deg,transparent calc(50% - 14px),rgba(245,184,61,.9) calc(50% - 14px) calc(50% + 14px),transparent calc(50% + 14px)) right 22% top 0/120px 100% no-repeat,
+radial-gradient(circle at 15% 20%,#e8384d,transparent 55%),var(--red);color:#fff;padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.hero-in{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.brand{display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:600;font-size:15px;margin-bottom:14px}
+.hero h1{margin:0 0 14px;font-size:clamp(38px,6.4vw,64px);line-height:1.02;text-wrap:balance}
+.hero .lead{font-size:18px;max-width:34em;margin:0 0 22px;color:#ffe6e1}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:#fff;color:#3a1216;border-radius:16px;padding:10px 16px;line-height:1.15}
+.stat strong{display:block;font:800 26px/1 "Baloo 2",sans-serif;color:var(--red)}
+.stat span{font-size:13px;color:#7a4a4a}
+.fan{position:relative;height:clamp(260px,32vw,380px)}
+.fan img{position:absolute;left:50%;bottom:0;width:clamp(120px,15vw,180px);aspect-ratio:4/5;object-fit:cover;border-radius:14px;
+border:4px solid #fff;box-shadow:0 22px 36px -14px rgba(60,0,10,.7);transform-origin:50% 120%;
+transform:translateX(-50%) rotate(var(--r)) translateY(var(--y));animation:float 5s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes float{50%{transform:translateX(-50%) rotate(calc(var(--r)*1.12)) translateY(calc(var(--y) - 8px))}}
+
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1240px;margin:auto;padding:12px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.search{flex:1 1 220px;position:relative}
+.search input{width:100%;height:46px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 16px 0 42px;font-size:16px}
+.search input:focus{border-color:var(--red);outline:none}
+.search svg{position:absolute;left:14px;top:13px;width:20px;height:20px;opacity:.55}
+.seg{display:flex;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:0 14px;height:36px;border-radius:999px;cursor:pointer;font-weight:700;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.sort{height:46px;border-radius:999px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:15px}
+.count{font-weight:800;color:var(--mute);font-size:15px;white-space:nowrap}
+
+.wrap{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 60px}
+.note{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:2px dashed var(--gold);border-radius:18px;padding:14px 18px;margin-bottom:26px;font-size:15.5px}
+.note b{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:clamp(14px,2vw,26px)}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;
+box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(80,10,20,.5);text-decoration:none;
+opacity:0;transform:translateY(24px) scale(.96);transition:opacity .5s ease var(--dl,0s),transform .5s cubic-bezier(.2,.8,.2,1) var(--dl,0s),box-shadow .25s}
+.card.in{opacity:1;transform:none}
+.card.in:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 36px -20px rgba(120,10,30,.55);transition-delay:0s}
+.cover{position:relative;aspect-ratio:3/4;background:var(--line);overflow:hidden}
+.cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+.card:hover .cover img{transform:scale(1.06)}
+.tag{position:absolute;top:10px;left:10px;padding:4px 10px 4px 18px;font-size:12.5px;font-weight:800;color:#fff;border-radius:4px 10px 10px 4px;
+clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);letter-spacing:.01em}
+.tag::before{content:"";position:absolute;left:8px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:rgba(255,255,255,.85)}
+.tag.neuf{background:var(--neuf)}.tag.occasion{background:var(--occ)}.tag.carte{background:#3557c8}
+.plat{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.72);color:#fff;font-weight:800;font-size:12.5px;padding:3px 9px;border-radius:8px}
+.plat.ps5{background:#fff;color:#111}
+.card.fav{box-shadow:0 0 0 3px #ff6fae,0 12px 28px -14px rgba(255,80,150,.7)}
+.card.fav.in:hover{box-shadow:0 0 0 3px #ff6fae,0 24px 36px -16px rgba(255,80,150,.8)}
+.heart{position:absolute;right:10px;bottom:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#ff6fae;color:#fff;font-size:19px;line-height:1;box-shadow:0 4px 12px rgba(255,60,140,.5);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}45%{transform:scale(1.12)}}
+.favbtn{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 16px;border-radius:999px;border:2px solid #ff6fae;background:var(--card);color:#e0407f;font-weight:800;font-size:15px;cursor:pointer;flex:none}
+.favbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2}
+.favbtn[aria-pressed=true]{background:#ff6fae;color:#fff}.favbtn[aria-pressed=true] svg{fill:#fff;stroke:#fff}
+.ep{position:absolute;left:10px;bottom:10px;background:var(--gold);color:#3b1a0b;font:800 15px/1 "Baloo 2",sans-serif;padding:6px 9px 4px;border-radius:10px}
+.ep small{font-size:11px;opacity:.7}
+.sh{grid-column:1/-1;display:flex;align-items:baseline;gap:12px;margin:22px 0 -4px;font-size:clamp(22px,3vw,28px);line-height:1.1;border-bottom:3px solid var(--line);padding-bottom:8px}
+.sh:first-child{margin-top:0}
+.sh span{font:700 14px Nunito,sans-serif;color:var(--mute)}
+.info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.info h3{margin:0;font-size:15.5px;line-height:1.25;font-weight:800}
+.small{font-size:13px;color:var(--mute)}
+.row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px}
+.price{font-size:24px;font-weight:800;line-height:1;color:var(--red);white-space:nowrap}
+.res{font-size:13px;font-weight:800;color:var(--red);border:2px solid var(--red);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--line);color:var(--red);font-weight:800;transition:transform .25s,background .25s}
+.card:hover .go{background:var(--red);color:#fff;transform:translateX(3px)}
+.empty{text-align:center;padding:60px 10px;color:var(--mute);font-size:18px}
+.empty button{margin-top:12px;border:0;background:var(--red);color:#fff;border-radius:999px;padding:10px 20px;font-weight:800;cursor:pointer;min-height:44px}
+footer{text-align:center;padding:30px 16px 46px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer a{color:var(--red);font-weight:800}
+.replay{border:0;background:none;color:var(--red);font-weight:800;cursor:pointer;text-decoration:underline;padding:6px}
+
+@media(max-width:760px){
+ .hero-in{grid-template-columns:1fr}
+ .fan{order:-1;height:220px;margin-bottom:22px}
+ .hero{background:radial-gradient(circle at 15% 20%,#e8384d,transparent 55%),var(--red)}
+ .bar-in{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-top:10px;padding-bottom:10px}
+ .bar-in::-webkit-scrollbar{display:none}
+ .search{flex:0 0 200px}.seg,.sort,.count{flex:none}
+ .search input,.sort{height:42px}
+ .seg button{padding:0 10px;font-size:14px}
+ .sort,.count{font-size:14px}
+}
+.grid{}@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:420px){.price{font-size:20px}.res{padding:4px 8px;font-size:12px}.info{padding:10px 11px 12px}.info h3{font-size:14.5px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body class="locked">
+<div id="gift" role="button" tabindex="0" aria-label="Wishlist de Matthieu : appuie pour découvrir les jeux">
+  <div class="stage">
+    <div class="gbox">
+      <div class="rays"></div><div class="glow"></div>
+      <div class="lid"><div class="bow"><i></i><i></i><b></b></div></div>
+      <div class="body"></div>
+    </div>
+    <h2>Wishlist de Matthieu</h2>
+    <span class="hint">Appuie pour découvrir les jeux</span>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+
+<main>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="brand">Wishlist PS4 &amp; PS5</span>
+      <h1>La wishlist de Matthieu</h1>
+      <p class="lead">Neuf ou occasion, peu importe&nbsp;: juste une boîte en bon état&nbsp;! Plein de bonnes occasions se trouvent sur Vinted.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="fan" id="fan" aria-hidden="true"></div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="bar-in">
+    <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Chercher un jeu…" aria-label="Chercher un jeu"></label>
+    <div class="seg" id="fPl" role="group" aria-label="Console">
+      <button data-v="all" aria-pressed="true">Tout</button><button data-v="PS5" aria-pressed="false">PS5</button><button data-v="PS4" aria-pressed="false">PS4</button>
+    </div>
+    <button class="favbtn" id="favOnly" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>Favoris</button>
+    <select class="sort" id="sort" aria-label="Trier">
+      <option value="list">Ordre de la liste</option><option value="series">Par série (base → suites)</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option><option value="az">De A à Z</option>
+    </select>
+    <span class="count" id="count"></span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="note"><div>Pour offrir un jeu, <b>clique dessus</b> : tu arrives sur sa page Listy, où tu peux le réserver pour que personne n'achète deux fois le même. Les prix sont indicatifs.</div></div>
+  <div class="grid" id="grid"></div>
+</div>
+<footer>Liste originale sur <a href="https://www.listy.fr/listes/liste-de-jeux-souhaites">Listy</a> · <button class="replay" id="replay">Rouvrir le cadeau</button></footer>
+</main>
+
+<script>
+{
+const D=[{"n": 1, "t": "Game of Thrones", "p": 35.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-ps4-game-of-throne", "f": 1}, {"n": 2, "t": "Back to the Future", "p": 105.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "back-to-the-future-ps4", "f": 1}, {"n": 3, "t": "Red Dead Redemption", "p": 27.99, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "red-dead-redemption-a98db82b-3bf6-4b13-aa66-63d21a71e233"}, {"n": 4, "t": "NieR:Automata", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "nier-automata-ps4-c6b1efe8-7412-4773-ae34-7aea7e4d07f0"}, {"n": 5, "t": "Concrete Genie", "p": 9.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "concrete-genie-9b7405b0-70e0-4496-82fd-38c155262c78"}, {"n": 6, "t": "7 Days to Die", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "7-days-to-die-ps4"}, {"n": 7, "t": "Slime Rancher 2", "p": 22.4, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "slime-rancher-2-ps5-29af51ab-01ca-4b7b-943c-504cf24e0822", "se": "Slime Rancher", "so": 2, "sn": 2, "f": 1}, {"n": 8, "t": "Slime Rancher", "p": 7.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "slime-rancher-playstation-4", "se": "Slime Rancher", "so": 1, "sn": 2, "f": 1}, {"n": 9, "t": "de Blob 2", "p": 6.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-playstation-4-ps4-de-blob-2-complet-vf", "se": "de Blob", "so": 2, "sn": 2}, {"n": 10, "t": "de Blob", "p": 7.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-ps4-de-blob", "se": "de Blob", "so": 1, "sn": 2}, {"n": 11, "t": "Fallout 76", "p": 4.9, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-ps4-fallout-76"}, {"n": 12, "t": "BioShock: The Collection", "p": 20.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "collection-bioshock-ps4"}, {"n": 13, "t": "Devil May Cry HD Collection", "p": 33.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "devil-may-cry-hd-collection-playstation-4"}, {"n": 14, "t": "Killzone Shadow Fall", "p": 6.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeux-killzone-18"}, {"n": 15, "t": "Returnal", "p": 18.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "returnal-ps5-474d34c4-050f-4919-9d1e-7da436a5b56b"}, {"n": 16, "t": "GTA: The Trilogy", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "gta-the-trylogy-ps4", "se": "Grand Theft Auto", "so": 1, "sn": 2}, {"n": 17, "t": "L.A. Noire", "p": 17.5, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "l-a-noire-playstation-4-29b94415-1590-4eb6-9110-a65971a62268"}, {"n": 18, "t": "Spyro", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "spyro-ps4"}, {"n": 19, "t": "Life is Strange: Reunion", "p": 30.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "life-is-strange-reunion-ps5-b63eecf1-609c-486f-bbec-04cde0270ae2", "se": "Life is Strange", "so": 2, "sn": 2}, {"n": 20, "t": "Crash Bandicoot", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "crash-bandicoot-ps4-2dbcedb4-72b4-4abc-b79a-650d1c974e71"}, {"n": 21, "t": "Batman : L'Ennemi intérieur", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "batman-l-ennemi-interieur-ps4-playstation-4", "se": "Batman Telltale", "so": 2, "sn": 2}, {"n": 22, "t": "Batman: The Telltale Series", "p": 6.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "batman-the-telltale-series-ps4-d40ec73e-e570-45a4-bb10-ebc718433b89", "se": "Batman Telltale", "so": 1, "sn": 2}, {"n": 23, "t": "The Witcher 3: Wild Hunt", "p": 25.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "the-witcher-3-wild-hunt-ps5-english", "f": 1}, {"n": 24, "t": "Metal Gear Solid Delta: Snake Eater", "p": 26.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "metal-gear-solid-delta-05615f3f-286e-4bfc-a859-a661df8bbb6a", "se": "Metal Gear Solid", "so": 2, "sn": 5}, {"n": 25, "t": "Metal Gear Solid Master Collection Vol. 2", "p": 39.99, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "metal-gear-solid-master-collection-volume-2-neuf-blister-fr", "se": "Metal Gear Solid", "so": 3, "sn": 5}, {"n": 26, "t": "Metal Gear Solid Master Collection Vol. 1", "p": 35.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "metal-gear-solid-master-collection-vol-1-4ac8043f-061e-488f-8bee-3b8f70e07b63", "se": "Metal Gear Solid", "so": 1, "sn": 5}, {"n": 27, "t": "MGS V: Ground Zeroes", "p": 8.49, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "metal-gear-solid-ground-zeroes-jeu-video-sony-ps4-playstation-4-hideo-kojima-mgs-solid-snake", "se": "Metal Gear Solid", "so": 4, "sn": 5}, {"n": 28, "t": "MGS V: The Phantom Pain", "p": 4.99, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "mgs-ps4", "se": "Metal Gear Solid", "so": 5, "sn": 5}, {"n": 29, "t": "Far Cry Primal", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "far-cry-primal-dfbd49c2-38a4-45c1-9024-f6e03f930797", "se": "Far Cry", "so": 3, "sn": 6}, {"n": 30, "t": "Far Cry New Dawn", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeux-ps4-far-cry-new-dawn", "se": "Far Cry", "so": 5, "sn": 6}, {"n": 31, "t": "Far Cry 6", "p": 10.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeux-ps5-far-cry-6", "se": "Far Cry", "so": 6, "sn": 6}, {"n": 32, "t": "Far Cry 5", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "far-cry-5-ps4-cb7b5982-1274-4f57-8a60-55d6fe9bed5d", "se": "Far Cry", "so": 4, "sn": 6}, {"n": 33, "t": "Far Cry 4", "p": 3.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "far-cry-4-playstation-4", "se": "Far Cry", "so": 2, "sn": 6}, {"n": 34, "t": "Far Cry 3", "p": 30.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "far-cry-3-ps4-6c5efbeb-a163-4bbc-8910-7ab495087fab", "se": "Far Cry", "so": 1, "sn": 6}, {"n": 35, "t": "Starfield", "p": 35.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeux-starfield-ps5-comme-neuf", "f": 1}, {"n": 36, "t": "Gravity Rush 2", "p": 65.0, "cur": "€", "pl": "PS4", "s": "Pas encore de compte Listy ?", "id": "gravity-rush-2-ps4", "se": "Gravity Rush", "so": 2, "sn": 2}, {"n": 37, "t": "Gravity Rush Remastered", "p": 48.99, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "gravity-rush-ps4-sealed", "se": "Gravity Rush", "so": 1, "sn": 2}, {"n": 38, "t": "Bayonetta & Vanquish", "p": 18.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "pack-duo-bayonetta-vanquish"}, {"n": 39, "t": "Lost Judgment", "p": 22.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeu-ps5-lost-judgment-sega-neuf-sous-blister", "se": "Judgment", "so": 2, "sn": 2}, {"n": 40, "t": "Judgment", "p": 17.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeu-ps5-judgment", "se": "Judgment", "so": 1, "sn": 2}, {"n": 41, "t": "Like a Dragon: Ishin!", "p": 14.9, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "like-a-dragon-ishin-ps5-777518a7-ff89-490c-aa2d-fc56a08278fb", "se": "Yakuza / Like a Dragon", "so": 10, "sn": 10}, {"n": 42, "t": "Like a Dragon: Pirate Yakuza in Hawaii", "p": 22.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "like-a-dragon-pirate-yakuza-in-hawaii-ps5-8736cf0f-6a67-408b-bba1-e83f3144b849", "se": "Yakuza / Like a Dragon", "so": 9, "sn": 10}, {"n": 43, "t": "Like a Dragon: Infinite Wealth", "p": 22.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "yakuza-like-a-dragon-infinite-wealth-playstation-5-ps5", "se": "Yakuza / Like a Dragon", "so": 8, "sn": 10}, {"n": 44, "t": "Like a Dragon Gaiden", "p": 30.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "yakuza-like-a-dragon-gaiden-7-the-man-who-erased-his-name-ps5-multilingue", "se": "Yakuza / Like a Dragon", "so": 7, "sn": 10}, {"n": 45, "t": "Yakuza: Like a Dragon", "p": 14.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "neuf-yakuza-ps5", "se": "Yakuza / Like a Dragon", "so": 6, "sn": 10}, {"n": 46, "t": "Yakuza 6: The Song of Life", "p": 20.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "yakuza-6-the-song-of-life-ps4-neuf-sous-blister-d-origine", "se": "Yakuza / Like a Dragon", "so": 5, "sn": 10}, {"n": 47, "t": "Yakuza Kiwami 2", "p": 18.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "yakuza-kiwami-2-ps4", "se": "Yakuza / Like a Dragon", "so": 3, "sn": 10}, {"n": 48, "t": "Yakuza Kiwami", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "yakuza-kiwami-ps4-f481093c-30b5-42a4-b4e9-7769c5b74916", "se": "Yakuza / Like a Dragon", "so": 2, "sn": 10}, {"n": 49, "t": "Yakuza 0", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "yakuza-zero", "se": "Yakuza / Like a Dragon", "so": 1, "sn": 10}, {"n": 50, "t": "The Yakuza Remastered Collection", "p": 18.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "the-yakuza-remastered-collection-ps4", "se": "Yakuza / Like a Dragon", "so": 4, "sn": 10}, {"n": 51, "t": "Halo: Campaign Evolved", "p": 35.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeu-halo-ps5"}, {"n": 52, "t": "Gears of War: Reloaded", "p": 25.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeux-gears-of-war-reloaded"}, {"n": 53, "t": "The Last Guardian", "p": 10.95, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "the-last-guardian-ps4-version-etrangere-bon-etat"}, {"n": 54, "t": "The Evil Within 2", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "the-evil-within-2-playstation-4", "se": "The Evil Within", "so": 2, "sn": 2}, {"n": 55, "t": "The Evil Within", "p": 9.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "the-evil-within-ps4-dbbbdf01-0dd3-4ccc-97cb-3acf7eb43f42", "se": "The Evil Within", "so": 1, "sn": 2}, {"n": 56, "t": "Resident Evil 7: Biohazard", "p": 20.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "resident-evil-7-biogazard-ps4", "se": "Resident Evil", "so": 7, "sn": 8}, {"n": 57, "t": "Resident Evil Village", "p": 15.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "resident-evil-village-ps5-d74d2db4-8860-44b6-bdad-bc006713aec9", "se": "Resident Evil", "so": 8, "sn": 8}, {"n": 58, "t": "Resident Evil Revelations 2", "p": 24.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "resident-evil-2-revelations", "se": "Resident Evil", "so": 6, "sn": 8}, {"n": 59, "t": "Resident Evil Revelations", "p": 19.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "resident-evil-revelations-ps4-1b03e88b-2bb0-46ca-add2-b680439b7166", "se": "Resident Evil", "so": 5, "sn": 8}, {"n": 60, "t": "Resident Evil 3", "p": 16.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "resident-evil-3-ps4-42a8d4fe-ddbc-44db-925f-cd884e98d50f", "se": "Resident Evil", "so": 3, "sn": 8}, {"n": 61, "t": "Resident Evil 2", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "resident-evil-2-ps4-jaquette-fr", "se": "Resident Evil", "so": 2, "sn": 8}, {"n": 62, "t": "Resident Evil Origins Collection", "p": 20.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "resident-evil-origin-colection", "se": "Resident Evil", "so": 1, "sn": 8}, {"n": 63, "t": "Ōkami HD", "p": 18.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-ps4-okami-hd-comme-neuf"}, {"n": 64, "t": "Kingdom Hearts III", "p": 6.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "kingdom-hearts-3-ps4-f0d374f9-637f-4984-b7d2-4bcaa604bca9", "se": "Kingdom Hearts", "so": 2, "sn": 2}, {"n": 65, "t": "Kingdom Hearts HD 1.5 + 2.5 ReMIX", "p": 21.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "kingdom-hearts-hd-1-5-2-5-remix-ps4-jeu-avec-boite-et-jaquette", "se": "Kingdom Hearts", "so": 1, "sn": 2}, {"n": 66, "t": "Oblivion Remastered", "p": 32.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "elder-scroll-oblivion-ps5-remaster", "se": "The Elder Scrolls", "so": 1, "sn": 2, "f": 1}, {"n": 67, "t": "God of War III Remastered", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "god-of-war-3-remastered-pour-ps4", "se": "God of War", "so": 1, "sn": 3}, {"n": 68, "t": "Horizon Zero Dawn Remastered", "p": 20.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "horizon-zero-dawn-remastered-a5a72746-458f-4b34-a0a0-d9dcae7706f8", "se": "Horizon", "so": 1, "sn": 2}, {"n": 69, "t": "Horizon Forbidden West", "p": 14.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "horizon-2-forbidden-west-ps5-f867a872-027a-4cb9-90b8-b12f46a37d77", "se": "Horizon", "so": 2, "sn": 2}, {"n": 70, "t": "Ghost of Yōtei", "p": 35.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "ghost-of-yotei-d3b30a50-fd9f-4971-98bd-a211855b0611", "se": "Ghost of…", "so": 2, "sn": 2}, {"n": 71, "t": "Ghost of Tsushima", "p": 20.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-playstation-4-ghost-of-tsushima", "se": "Ghost of…", "so": 1, "sn": 2}, {"n": 72, "t": "MediEvil", "p": 13.0, "cur": "€", "pl": "PS4", "s": "Pas encore de compte Listy ?", "id": "jeu-ps4-c661585a-e272-4ae2-bc0b-c105aff024e0"}, {"n": 73, "t": "Marvel's Spider-Man", "p": 12.99, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "spider-man-6d8b2b0a-b08e-4720-a7b3-ed84749d6e0e", "se": "Spider-Man", "so": 1, "sn": 3}, {"n": 74, "t": "Marvel's Spider-Man 2", "p": 30.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "spider-man-2-e38bbb29-8344-49e7-b95c-5215145b8857", "se": "Spider-Man", "so": 3, "sn": 3}, {"n": 75, "t": "Spider-Man: Miles Morales", "p": 12.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "marvel-sony-spider-man-miles-morales", "se": "Spider-Man", "so": 2, "sn": 3}, {"n": 76, "t": "God of War Ragnarök", "p": 22.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "god-of-war-ragnarock-ps5-2234ec8a-8bf7-4b6c-bf0c-564309e555d4", "se": "God of War", "so": 3, "sn": 3, "f": 1}, {"n": 77, "t": "Homefront: The Revolution", "p": 7.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "homefront-the-revolution-ps4-neuf"}, {"n": 78, "t": "God of War", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-video-playstation-4-ps4-god-of-war", "se": "God of War", "so": 2, "sn": 3}, {"n": 79, "t": "Sekiro: Shadows Die Twice", "p": 65.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-sekiro-ps4"}, {"n": 80, "t": "Demon's Souls", "p": 22.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeux-ps5-ds", "se": "Dark Souls", "so": 1, "sn": 4}, {"n": 81, "t": "Dark Souls III", "p": 12.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "dark-souls-3-ps4-43206847-593d-4e5d-9636-0950adb0ee50", "se": "Dark Souls", "so": 4, "sn": 4}, {"n": 82, "t": "Dark Souls II", "p": 12.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "dark-souls-2-ps4-24e05c61-166f-4521-8dd4-e16a2e0dc385", "se": "Dark Souls", "so": 3, "sn": 4}, {"n": 83, "t": "Dark Souls Remastered", "p": 20.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "dark-souls-resmastered-ps4", "se": "Dark Souls", "so": 2, "sn": 4}, {"n": 84, "t": "Skyrim", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "skyrim-the-elder-scrolls-v-b541b8f9-a0d8-4253-bc72-80beaef9342b", "se": "The Elder Scrolls", "so": 2, "sn": 2}, {"n": 85, "t": "Call of Duty: Modern Warfare III", "p": 11.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "jeu-modern-warfare-3-ps5", "se": "Call of Duty", "so": 9, "sn": 12}, {"n": 86, "t": "Call of Duty: Black Ops 7", "p": 15.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "call-of-duty-black-ops-7-ps5-462c11d5-bae6-4771-a071-f517f1281016", "se": "Call of Duty", "so": 11, "sn": 12}, {"n": 87, "t": "Call of Duty: Black Ops 6", "p": 7.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "call-of-duty-black-ops-6-b4d1605f-fb1b-41d8-8506-ea07cfe66bde", "se": "Call of Duty", "so": 10, "sn": 12}, {"n": 88, "t": "Call of Duty: Black Ops III", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "call-of-duty-bo3-ps4", "se": "Call of Duty", "so": 3, "sn": 12}, {"n": 89, "t": "Call of Duty: Modern Warfare II", "p": 12.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "modern-warfare-2-0067ad5b-af5a-4aeb-8fa3-e9687bc8d939", "se": "Call of Duty", "so": 8, "sn": 12}, {"n": 90, "t": "Call of Duty: Vanguard", "p": 10.0, "cur": "€", "pl": "PS5", "s": "Vinted", "id": "call-of-duty-vanguard-ps5-96a67de9-f855-4c9f-b345-35627b489bb6", "se": "Call of Duty", "so": 7, "sn": 12}, {"n": 91, "t": "Call of Duty: Infinite Warfare", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "call-of-duty-infinite-warfare-playstation-4", "se": "Call of Duty", "so": 4, "sn": 12}, {"n": 92, "t": "Call of Duty: Ghosts", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "call-of-duty-ghosts-playstation-4", "se": "Call of Duty", "so": 1, "sn": 12}, {"n": 93, "t": "Call of Duty: Advanced Warfare", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeux-ps4-call-of-duty", "se": "Call of Duty", "so": 2, "sn": 12}, {"n": 94, "t": "Call of Duty: Modern Warfare", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeu-ps4-call-of-duty-modern-warfare", "se": "Call of Duty", "so": 5, "sn": 12}, {"n": 95, "t": "Call of Duty: Black Ops Cold War", "p": 5.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "cold-war-ps4", "se": "Call of Duty", "so": 6, "sn": 12}, {"n": 96, "t": "Crimson Desert", "p": 69.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "crimson-desert-occasion-ps5-d23775bd-8616-44d1-af1b-3fd8116c3ad9"}, {"n": 97, "t": "Cyberpunk 2077 Ultimate Edition", "p": 44.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "cyberpunk-2077-ultimate-edition-ps5-c9c64708-5d8b-4ed2-b0b0-2a885f6b0a32", "f": 1}, {"n": 98, "t": "A Plague Tale: Innocence", "p": 27.05, "cur": "€", "pl": "PS4", "s": "Amazon", "id": "focus-entertainment-a-plague-tale-innocence-ps4", "se": "A Plague Tale", "so": 1, "sn": 2}, {"n": 99, "t": "A Plague Tale: Requiem", "p": 36.98, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "a-plague-tale-requiem-for-playstation-5-ebac9c88-fd94-4644-b981-521ba2d2b0b1", "se": "A Plague Tale", "so": 2, "sn": 2}, {"n": 100, "t": "Call of Duty: Modern Warfare 4", "p": 58.63, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "call-of-duty-modern-warfare-4-playstation-5-version-physique-telechargement-du-contenu-requis-953e53de-09a2-451d-9975-83784c508a0e", "se": "Call of Duty", "so": 12, "sn": 12}, {"n": 101, "t": "GTA V", "p": 16.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "gta-v-play-station-5-adf07cdc-7048-43e7-a069-891b8dcd6321", "se": "Grand Theft Auto", "so": 2, "sn": 2, "f": 1}, {"n": 102, "t": "Resident Evil 4 Gold Edition", "p": 31.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "resident-evil-4-remake-gold-playstation-5-0ed65118-c568-46c3-a303-42787592f373", "se": "Resident Evil", "so": 4, "sn": 8}, {"n": 103, "t": "Elden Ring Shadow of the Erdtree Edition", "p": 59.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "elden-ring-shadow-of-the-erdtree-edition-ps5-d3f0e6f2-d6d1-452a-87a2-c5d27d961539"}, {"n": 104, "t": "Tintin Reporter : Les Cigares du Pharaon", "p": 11.99, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "tintin-ps4-ps5-les-cigares-du-pharaon"}, {"n": 105, "t": "Les Gardiens de la Galaxie (Telltale)", "p": 9.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "les-gardiens-de-la-galaxie-the-telltale-series-ps4-70f7acb9-7732-4bd6-be7c-177a58f154e7", "f": 1}, {"n": 106, "t": "Mafia: The Old Country", "p": 29.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "mafia-the-old-country-ps5-d534373f-c922-4320-865a-75b89005a227", "se": "Mafia", "so": 2, "sn": 2}, {"n": 107, "t": "Silent Hill f", "p": 79.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "silent-hill-f-occasion-ps5", "se": "Silent Hill", "so": 2, "sn": 2}, {"n": 108, "t": "Silent Hill 2", "p": 44.99, "cur": "€", "pl": "PS5", "s": "Voir plus", "id": "silent-hill-2-occasion-ps5", "se": "Silent Hill", "so": 1, "sn": 2, "f": 1}, {"n": 109, "t": "Dispatch Deluxe Edition", "p": 49.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "dispatch-deluxe-edition-ps5-186eabde-8e14-4f86-bb4d-35cb7a6c2714", "f": 1}, {"n": 110, "t": "Toy Story 3 + Retro Roundup", "p": 44.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "toy-story-3-complete-retro-roundup-ps5", "f": 1}, {"n": 111, "t": "Lego Batman : L'Héritage du Chevalier Noir", "p": 54.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "lego-batman-l-heritage-du-chevalier-noir-occasion-ps5"}, {"n": 114, "t": "Stellar Blade", "p": 47.95, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "stellar-blade-edition-standard-playstation-5-631ae6e7-f416-4ed5-bcb6-3c4373559548", "f": 1}, {"n": 115, "t": "The Blood of Dawnwalker Day 1", "p": 59.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "the-blood-of-dawnwalker-day-1-edition-playstation-5-7100fc9b-cd17-419c-9b78-075195f55b39"}, {"n": 116, "t": "Bloodborne GOTY", "p": 25.29, "cur": "€", "pl": "PS4", "s": "Amazon", "id": "sony-bloodborne-game-of-the-year-edition-ps4-new-34eec135-905b-4429-9914-0b61bfd95203"}, {"n": 117, "t": "inFAMOUS First Light", "p": 15.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "infamous-first-light-playstation-4"}, {"n": 118, "t": "007 First Light Édition Spécialiste", "p": 66.1, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "007-first-light-edition-specialiste-ps5-5059af09-20f3-4eaa-ae6c-eece88f00edd", "f": 1}, {"n": 119, "t": "Knack", "p": 8.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "knack-ps4-63ae90f9-b5d2-4edc-a196-ce0c6dc2896e", "se": "Knack", "so": 1, "sn": 2}, {"n": 120, "t": "Knack", "p": 10.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "ps4-knack", "se": "Knack", "so": 2, "sn": 2}, {"n": 121, "t": "Les Sims 4", "p": 6.0, "cur": "€", "pl": "PS4", "s": "Vinted", "id": "jeux-ps4-add1d750-4dac-4f8b-a627-bde63b717320"}, {"n": 122, "t": "South Park: Snow Day!", "p": 14.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "south-park-snow-day-playstation-5-233bb1b6-20ba-4c53-bf2f-bf6185fadbaa"}, {"n": 123, "t": "The Last of Us Part I", "p": 45.39, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "sony-the-last-of-us-ps5-jeu-d-action-aventure-version-physique-avec-cd-en-francais-1-joueur-pegi-18-pour-playstation-5-cff7d386-76c9-4aa8-ad16-eb5404c7195f", "se": "The Last of Us", "so": 1, "sn": 2}, {"n": 124, "t": "The Last of Us Part II Remastered", "p": 41.68, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "the-last-of-us-part-ii-remastered-ps5-a2419d78-0c53-45e7-97b2-5149da706d79", "se": "The Last of Us", "so": 2, "sn": 2}, {"n": 125, "t": "Carte cadeau PlayStation", "p": 10.0, "cur": "€", "pl": "PSN", "s": "PlayStation Store", "id": "playstation-carte-cadeau"}, {"n": 126, "t": "Deadpool", "p": 80.0, "cur": "€", "pl": "PS4", "s": "Leboncoin", "id": "deadpool-ps4", "f": 1}, {"n": 127, "t": "Minecraft", "p": 26.9, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "minecraft-ps5-1dafa06a-e86d-4702-8cac-ebc65fb7acd0"}, {"n": 128, "t": "Life is Strange Collection", "p": 49.99, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "life-is-strange-collection-playstation-5", "se": "Life is Strange", "so": 1, "sn": 2, "f": 1}, {"n": 129, "t": "Terminator: Resistance Enhanced", "p": 33.07, "cur": "€", "pl": "PS5", "s": "Amazon", "id": "terminator-resistance-enhanced-ps5"}, {"n": 130, "t": "Indiana Jones et le Cercle Ancien", "p": 79.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "indiana-jones-et-le-cercle-ancien-occasion-ps5-4f31d25c-9575-4df9-97bd-2f7bc757a5a4", "f": 1}, {"n": 131, "t": "Uncharted: Legacy of Thieves Collection", "p": 49.99, "cur": "€", "pl": "PS5", "s": "Micromania", "id": "uncharted-legacy-of-thieves-collection-ps5-385f4510-c212-4b33-a49f-5fe040b60662"}, {"n": 132, "t": "Mafia Trilogy", "p": 9.99, "cur": "€", "pl": "PS4", "s": "Pas encore de compte Listy ?", "id": "mafia-trilogy-occasion-ps4", "se": "Mafia", "so": 1, "sn": 2, "f": 1}];
+const LISTY='https://www.listy.fr/envies/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(p,c)=>p.toFixed(2).replace('.',',')+' '+c;
+const img=n=>'img/'+String(n).padStart(3,'0')+'.webp';
+const condLabel={neuf:'Neuf',occasion:'Occasion',carte:'Carte cadeau'};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+/* stats + fan */
+const ps5=D.filter(d=>d.pl==='PS5').length,ps4=D.filter(d=>d.pl==='PS4').length;
+document.getElementById('stats').innerHTML=[[D.length,'jeux'],[ps5,'sur PS5'],[ps4,'sur PS4'],[D.filter(d=>d.f).length,'favoris ♥']]
+ .map(([a,b])=>`<div class="stat"><strong>${a}</strong><span>${b}</span></div>`).join('');
+const pick=[70,74,103,79,123];
+document.getElementById('fan').innerHTML=pick.map((n,i)=>`<img src="${img(n)}" alt="" style="--r:${(i-2)*13}deg;--y:${Math.abs(i-2)*10}px;--d:${-i*.7}s;z-index:${5-Math.abs(i-2)}">`).join('');
+
+/* grid */
+const st={q:'',pl:'all',sort:'list',fav:false};
+const grid=document.getElementById('grid'),count=document.getElementById('count');
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -40px 0px'});
+function card(d,i){
+  const sub=esc(d.s);
+  return `<a class="card${d.f?' fav':''}" href="${LISTY+encodeURIComponent(d.id)}" target="_blank" rel="noopener" style="--dl:${(i%8)*45}ms">
+  <div class="cover"><img src="${img(d.n)}" alt="Boîte de ${esc(d.t)}" loading="lazy" width="360" height="480">
+  <span class="plat ${d.pl.toLowerCase()}">${esc(d.pl)}</span>${d.f?'<span class="heart" title="Favori">♥</span>':''}${st.sort==='series'&&d.se?`<span class="ep">${d.so}<small>/${d.sn}</small></span>`:''}</div>
+  <div class="info"><h3>${esc(d.t)}</h3><span class="small">${sub}</span>
+  <div class="row"><span class="price">${fmt(d.p,d.cur)}</span><span class="go" aria-hidden="true">→</span></div></div></a>`;
+}
+function render(){
+  const q=norm(st.q.trim());
+  let L=D.filter(d=>(!st.fav||d.f)&&(st.pl==='all'||d.pl===st.pl)&&(!q||norm(d.t+' '+d.s).includes(q)));
+  if(st.sort==='asc')L=[...L].sort((a,b)=>a.p-b.p);
+  else if(st.sort==='desc')L=[...L].sort((a,b)=>b.p-a.p);
+  else if(st.sort==='az')L=[...L].sort((a,b)=>a.t.localeCompare(b.t,'fr'));
+  count.textContent=L.length+(L.length>1?' jeux':' jeu');
+  if(st.sort==='series'&&L.length){
+    const G=new Map();for(const d of L){const k=d.se||'Jeux uniques';if(!G.has(k))G.set(k,[]);G.get(k).push(d)}
+    const keys=[...G.keys()].filter(k=>k!=='Jeux uniques').sort((a,b)=>a.localeCompare(b,'fr'));if(G.has('Jeux uniques'))keys.push('Jeux uniques');
+    let k=0;grid.innerHTML=keys.map(n=>{const g=G.get(n).sort((a,b)=>n==='Jeux uniques'?a.t.localeCompare(b.t,'fr'):a.so-b.so);
+      return `<h2 class="sh">${esc(n)}<span>${g.length} ${g.length>1?'jeux':'jeu'}</span></h2>`+g.map(d=>card(d,k++)).join('')}).join('');
+    grid.querySelectorAll('.card').forEach(c=>io.observe(c));return;
+  }
+  grid.innerHTML=L.length?L.map(card).join(''):`<div class="empty" style="grid-column:1/-1">Aucun jeu ne correspond.<br><button id="reset">Tout afficher</button></div>`;
+  grid.querySelectorAll('.card').forEach(c=>io.observe(c));
+  const r=document.getElementById('reset');if(r)r.onclick=resetAll;
+}
+function setSeg(el,key,v){st[key]=v;el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function resetAll(){st.q='';st.fav=false;document.getElementById('favOnly').setAttribute('aria-pressed',false);document.getElementById('q').value='';setSeg(fPl,'pl','all');render()}
+const fPl=document.getElementById('fPl');
+fPl.onclick=e=>{const b=e.target.closest('button');if(b){setSeg(fPl,'pl',b.dataset.v);render()}};
+let t;document.getElementById('q').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{st.q=e.target.value;render()},120)};
+const fb=document.getElementById('favOnly');fb.onclick=()=>{st.fav=!st.fav;fb.setAttribute('aria-pressed',st.fav);render()};
+document.getElementById('sort').onchange=e=>{st.sort=e.target.value;render()};
+render();
+
+/* tilt on hover (fine pointers only) */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  grid.addEventListener('pointermove',e=>{const c=e.target.closest('.card.in');if(!c)return;const r=c.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    c.style.transform=`translateY(-6px) perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`;});
+  grid.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
+}
+
+/* gift + confetti */
+const gift=document.getElementById('gift'),cv=document.getElementById('confetti'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let parts=[],raf=0;
+function burst(){
+  const dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  const r=gift.querySelector('.gbox').getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height*.3;
+  const cols=['#f5b83d','#ef3b50','#ffffff','#4fc3a1','#5b8def','#ffd36e'];
+  parts=Array.from({length:innerWidth<600?110:190},()=>{const a=-Math.PI/2+(Math.random()-.5)*2.2,v=7+Math.random()*11;
+    return{x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:9+Math.random()*9,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:cols[Math.random()*cols.length|0],life:0}});
+  cancelAnimationFrame(raf);tick();
+}
+function tick(){
+  ctx.clearRect(0,0,innerWidth,innerHeight);let alive=0;
+  for(const p of parts){p.life++;p.vy+=.28;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;
+    if(p.y<innerHeight+40){alive++;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-p.life/220);
+    ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2*Math.abs(Math.cos(p.life*.12)),p.w,p.h*Math.abs(Math.cos(p.life*.12))+1);ctx.restore()}}
+  if(alive)raf=requestAnimationFrame(tick);else ctx.clearRect(0,0,innerWidth,innerHeight);
+}
+let opened=false;
+function openGift(){
+  if(opened)return;opened=true;
+  if(reduce){gift.classList.add('gone');document.body.classList.add('revealed');document.body.classList.remove('locked');return}
+  gift.classList.add('shake');
+  setTimeout(()=>{gift.classList.remove('shake');gift.classList.add('open');burst()},450);
+  setTimeout(()=>{gift.classList.add('gone');document.body.classList.add('revealed');document.body.classList.remove('locked')},1350);
+}
+gift.addEventListener('click',openGift);
+gift.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openGift()}});
+document.getElementById('replay').onclick=()=>{opened=false;scrollTo({top:0});gift.className='';document.body.classList.remove('revealed');document.body.classList.add('locked');gift.focus()};
+gift.focus();
+}
+</script>
+</body>
+</html>
